@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { DownloadIcon, ExclamationTriangleIcon } from '@radix-ui/react-icons'
-import { Button, Callout, Card, Container, Flex, Heading, Progress, Spinner, Text } from '@radix-ui/themes'
+import { Button, Callout, Card, Container, Flex, Heading, Progress, Spinner, Switch, Text } from '@radix-ui/themes'
 import type { RawInfoData } from '@saebasol/delphinium'
 import { useSearchParams } from 'react-router'
 import { type ClientBookmark, useBookmarks } from '../components/Bookmarks'
@@ -132,7 +132,7 @@ async function runWithWorkers<T>(
 
 export default function BookmarksPage() {
   const { state } = useTypedRouteContext<unknown>()
-  const { authEnabled, signedIn, bookmarks, error, retry } = useBookmarks()
+  const { authEnabled, signedIn, syncEnabled, bookmarks, error, retry, toggleSync } = useBookmarks()
   const [searchParams, setSearchParams] = useSearchParams()
   const [infoMap, setInfoMap] = useState<Record<number, RawInfoData>>({})
   const [loadingInfo, setLoadingInfo] = useState(false)
@@ -302,18 +302,38 @@ export default function BookmarksPage() {
             <Text size="2" color="ruby" role="alert">{exportError}</Text>
           )}
 
-          {!signedIn && (
+          {authEnabled && signedIn && (
+            <Card>
+              <Flex asChild align="center" justify="between" wrap="wrap" gap="3">
+                <label>
+                  <Flex direction="column" gap="1">
+                    <Text size="2" weight="medium">Sync bookmarks with account</Text>
+                    <Text size="1" color="gray">
+                      {syncEnabled
+                        ? `Saved to your ${state.authProviderName} account on this server. Local bookmarks remain separate.`
+                        : 'Saved in this browser only. Local and account bookmarks are kept separately.'}
+                    </Text>
+                  </Flex>
+                  <Switch checked={syncEnabled} onCheckedChange={toggleSync} />
+                </label>
+              </Flex>
+            </Card>
+          )}
+
+          {(!signedIn || !syncEnabled) && (
             <Callout.Root color="amber" variant="soft">
               <Callout.Icon>
                 <ExclamationTriangleIcon />
               </Callout.Icon>
               <Flex align="center" justify="between" wrap="wrap" gap="3" style={{ width: '100%' }}>
                 <Callout.Text>
-                  {authEnabled
+                  {signedIn
+                    ? 'These bookmarks are saved only in this browser and will be lost if site data is cleared. Turn on account sync above to use your account bookmarks.'
+                    : authEnabled
                     ? `These bookmarks are saved only in this browser and will be lost if site data is cleared. Sign in with ${state.authProviderName} to sync bookmarks with your account.`
                     : 'These bookmarks are saved only in this browser and will be lost if site data is cleared. Syncing with an OIDC account is recommended when enabled.'}
                 </Callout.Text>
-                {authEnabled && (
+                {authEnabled && !signedIn && (
                   <Button asChild size="1" variant="solid">
                     <a href="/login?returnTo=%2Fbookmarks">Sign in</a>
                   </Button>

@@ -4,6 +4,7 @@ import { Button, Card, Flex, IconButton, Text } from '@radix-ui/themes'
 import { useTypedRouteContext } from '../utils/useRouteContext'
 
 const LOCAL_BOOKMARKS_KEY = 'hibiscus.bookmarks'
+const SYNC_BOOKMARKS_KEY = 'hibiscus.syncBookmarks'
 
 export interface ClientBookmark {
   workId: number
@@ -14,11 +15,13 @@ export interface ClientBookmark {
 interface BookmarksContextValue {
   authEnabled: boolean
   signedIn: boolean
+  syncEnabled: boolean
   bookmarks: ClientBookmark[] | null
   pendingIds: Set<number>
   error: string | null
   retry: () => void
   isBookmarked: (workId: number) => boolean
+  toggleSync: (enabled: boolean) => void
   toggleBookmark: (workId: number, title: string) => Promise<void>
 }
 
@@ -57,20 +60,39 @@ function writeLocalBookmarks(bookmarks: ClientBookmark[]) {
   }
 }
 
+function readSyncPreference(): boolean {
+  if (typeof localStorage === 'undefined') return true
+  try {
+    return localStorage.getItem(SYNC_BOOKMARKS_KEY) !== 'false'
+  } catch {
+    return true
+  }
+}
+
 export function BookmarksProvider({ children }: { children: React.ReactNode }) {
   const { state } = useTypedRouteContext<unknown>()
   const userId = state.currentUser?.id
   const [bookmarks, setBookmarks] = useState<ClientBookmark[] | null>(null)
+  const [syncEnabled, setSyncEnabled] = useState(true)
+  const [storageReady, setStorageReady] = useState(false)
   const [pendingIds, setPendingIds] = useState<Set<number>>(new Set())
   const [error, setError] = useState<string | null>(null)
   const [mutationError, setMutationError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
 
+  const shouldSyncToAccount = Boolean(userId && syncEnabled)
+
   useEffect(() => {
-    if (!userId) {
+    setSyncEnabled(readSyncPreference())
+    setStorageReady(true)
+  }, [])
+
+  useEffect(() => {
+    if (!storageReady) return
+    setMutationError(null)
+    setError(null)
+    if (!shouldSyncToAccount) {
       setBookmarks(readLocalBookmarks())
-      setError(null)
-      setMutationError(null)
       return
     }
 
@@ -92,14 +114,25 @@ export function BookmarksProvider({ children }: { children: React.ReactNode }) {
         if (active) setError('Bookmarks could not be loaded. Please try again.')
       })
     return () => { active = false }
-  }, [userId, attempt])
+  }, [storageReady, shouldSyncToAccount, userId, attempt])
+
+  const toggleSync = (enabled: boolean) => {
+    setSyncEnabled(enabled)
+    setError(null)
+    setBookmarks(enabled && userId ? null : readLocalBookmarks())
+    try {
+      localStorage.setItem(SYNC_BOOKMARKS_KEY, String(enabled))
+    } catch {
+      // Storage is optional.
+    }
+  }
 
   const toggleBookmark = async (workId: number, title: string) => {
     if (pendingIds.has(workId)) return
     setMutationError(null)
     const bookmarked = bookmarks?.some(bookmark => bookmark.workId === workId) === true
 
-    if (!userId) {
+    if (!shouldSyncToAccount) {
       const base = bookmarks ?? readLocalBookmarks()
       const updated = bookmarked
         ? base.filter(bookmark => bookmark.workId !== workId)
@@ -138,11 +171,13 @@ export function BookmarksProvider({ children }: { children: React.ReactNode }) {
     <BookmarksContext.Provider value={{
       authEnabled: state.authEnabled,
       signedIn: Boolean(state.currentUser),
+      syncEnabled,
       bookmarks,
       pendingIds,
       error,
       retry: () => setAttempt(current => current + 1),
       isBookmarked: workId => bookmarks?.some(bookmark => bookmark.workId === workId) === true,
+      toggleSync,
       toggleBookmark,
     }}>
       {children}
