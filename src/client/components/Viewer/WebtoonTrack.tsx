@@ -1,18 +1,12 @@
-import type { RefObject } from 'react'
 import { Box } from '@radix-ui/themes'
 import ReaderPage from './ReaderPage'
-import type { Image } from './types'
+import { useViewer } from './context'
 
-interface WebtoonTrackProps {
-  track: RefObject<HTMLDivElement | null>
-  images: Image[]
-  onScroll: (node: HTMLDivElement) => void
-}
-
-export default function WebtoonTrack({ track, images, onScroll }: WebtoonTrackProps) {
+export default function WebtoonTrack() {
+  const { track, images, syncScroll } = useViewer()
   return (
     <Box ref={track} position="relative" overflowY="auto" role="region" aria-label="Comic pages" tabIndex={0}
-      onScroll={event => onScroll(event.currentTarget)}>
+      onScroll={event => syncScroll(event.currentTarget)}>
       {images.map((image, i) => (
         <Box key={i} width="100%" maxWidth={{ initial: '100%', md: '50rem' }} mx="auto"
           minHeight={i === images.length - 1 ? '100%' : undefined}>

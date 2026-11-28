@@ -1,7 +1,7 @@
 import { Cross1Icon } from "@radix-ui/react-icons";
 import { Dialog, Flex, IconButton, RadioCards, ScrollArea, Spinner, Text } from "@radix-ui/themes";
-import { useOpenSearchDialog, useSearchInputData } from "./context";
-import SearchInput, { pattern } from "./Input";
+import { useOpenSearchDialog } from "./context";
+import SearchInput, { pattern, type SearchInputData } from "./Input";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import type { RawSearchResultData } from "@saebasol/delphinium";
@@ -11,13 +11,9 @@ import { searchUrl } from "../../utils/catalog";
 const SearchDialog = () => {
   const navigate = useNavigate();
   const [openSearchDialog, setOpenSearchDialog] = useOpenSearchDialog();
-  const [searchInputData, setSearchInputData] = useSearchInputData();
+  const [searchInputData, setSearchInputData] = useState<SearchInputData>({ title: "", tags: [] });
   const [searchResults, setSearchResults] = useState<RawSearchResultData | null>(null);
   const [searching, setSearching] = useState(false);
-
-  useEffect(() => {
-    setSearchInputData({ title: "", tags: [] });
-  }, [setSearchInputData]);
 
   useEffect(() => {
     const hasQuery = Boolean(searchInputData.title.trim() || searchInputData.tags.length > 0);
@@ -105,7 +101,7 @@ const SearchDialog = () => {
               <Cross1Icon />
             </IconButton>
           </Flex>
-          <SearchInput onSubmit={value => {
+          <SearchInput onDataChange={setSearchInputData} onSubmit={value => {
             setOpenSearchDialog(false);
             navigate(value ? searchUrl(value) : "/search");
           }} />

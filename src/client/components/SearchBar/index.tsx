@@ -1,12 +1,18 @@
 
 import { Box, Kbd, TextField } from '@radix-ui/themes';
 import { MagnifyingGlassIcon } from '@radix-ui/react-icons';
-import { useOpenSearchDialog } from './context';
+import { SearchProvider, useOpenSearchDialog } from './context';
 import SearchDialog from './Dialog';
 import { useEffect, useState } from 'react';
 
 
-const SearchBar = () => {
+const SearchBar = () => (
+  <SearchProvider>
+    <SearchBarContent />
+  </SearchProvider>
+);
+
+const SearchBarContent = () => {
   const setOpenSearchDialog = useOpenSearchDialog()[1];
   const [isHovered, setIsHovered] = useState(false);
 

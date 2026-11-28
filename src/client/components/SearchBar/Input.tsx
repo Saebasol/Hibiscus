@@ -3,7 +3,7 @@ import { type ChangeEventData, type InputEventData, type TagData } from '@yaireo
 import { useEffect, useRef, useState } from 'react';
 import { MagnifyingGlassIcon } from '@radix-ui/react-icons';
 import { Box, Button, Flex, Spinner } from '@radix-ui/themes';
-import { useSearchInputData } from './context';
+export type SearchInputData = { title: string; tags: string[] };
 import type { Tags as HeliotropeTags } from '@saebasol/delphinium'
 import { plainQuery, tagToken } from '../../utils/catalog'
 
@@ -54,13 +54,12 @@ function tagBeforeCaret(input: HTMLElement) {
   return node instanceof HTMLElement && node.tagName === 'TAG' ? node : null;
 }
 
-const SearchInput = ({ onSubmit, query }: { onSubmit: (query: string) => void; query?: string }) => {
+const SearchInput = ({ onSubmit, query, onDataChange }: { onSubmit: (query: string) => void; query?: string; onDataChange?: (data: SearchInputData) => void }) => {
   const tagifyRef = useRef<Tagify<TagData>>(undefined);
   const submit = () => {
     if (tagifyRef.current) onSubmit(plainQuery(tagifyRef.current));
   };
   const [loading, setLoading] = useState(true);
-  const [searchInputData, setSearchInputData] = useSearchInputData();
   const [autoCompleteTags, setAutoCompleteTags] = useState<HeliotropeTags>({
     artists: [],
     groups: [],
@@ -112,10 +111,8 @@ const SearchInput = ({ onSubmit, query }: { onSubmit: (query: string) => void; q
 
   const onChange = (e: CustomEvent<ChangeEventData<TagData>>) => {
     const tags = e.detail.tagify.value as TagData[];
-    setSearchInputData({
-      ...searchInputData,
-      tags: tags.map(tag => tag.value)
-    });
+    const cleanTitle = e.detail.tagify.getMixedTagsAsString().replaceAll(/\[\[.+\]\]/g, '').replaceAll(/[​ ]/g, '').trim()
+    onDataChange?.({ title: cleanTitle, tags: tags.map(tag => tag.value) });
   }
 
   const onInput = (e: CustomEvent<InputEventData<TagData>>) => {
@@ -149,9 +146,9 @@ const SearchInput = ({ onSubmit, query }: { onSubmit: (query: string) => void; q
         break
       }
     }
-    setSearchInputData({
-      ...searchInputData,
-      title: cleanTitle
+    onDataChange?.({
+      title: cleanTitle,
+      tags: tagify.value.map(tag => tag.value)
     });
   }
 

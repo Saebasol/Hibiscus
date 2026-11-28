@@ -1,18 +1,7 @@
-import { useRef, type RefObject } from 'react'
+import { useRef } from 'react'
 import { Box, Flex } from '@radix-ui/themes'
-import ReaderPage, { type ImageSize } from './ReaderPage'
-import type { Image, ReadingDirection } from './types'
-
-interface PageTrackProps {
-  track: RefObject<HTMLDivElement | null>
-  images: Image[]
-  page: number | null
-  direction: ReadingDirection
-  imageSize: ImageSize
-  onMove: (pages: number) => void
-  onScroll: (node: HTMLDivElement) => void
-  onToggleZoom: () => void
-}
+import ReaderPage from './ReaderPage'
+import { useViewer } from './context'
 
 function clickSide(track: HTMLElement, clientX: number) {
   const bounds = track.getBoundingClientRect()
@@ -22,7 +11,8 @@ function clickSide(track: HTMLElement, clientX: number) {
   return 0
 }
 
-export default function PageTrack({ track, images, page, direction, imageSize, onMove, onScroll, onToggleZoom }: PageTrackProps) {
+export default function PageTrack() {
+  const { track, images, page, direction, imageSize, moveBy, syncScroll, toggleZoom } = useViewer()
   const press = useRef<{ x: number; y: number } | null>(null)
   const step = direction === 'rtl' ? -1 : 1
 
@@ -42,14 +32,14 @@ export default function PageTrack({ track, images, page, direction, imageSize, o
         press.current = null
         if (!start || (event.target instanceof Element && event.target.closest('button'))) return
         const side = clickSide(event.currentTarget, event.clientX)
-        if (side && side === clickSide(event.currentTarget, start.x)) onMove(side * step)
+        if (side && side === clickSide(event.currentTarget, start.x)) moveBy(side * step)
       }}
       onDoubleClick={event => {
         if (event.target instanceof HTMLImageElement && !clickSide(event.currentTarget, event.clientX)) {
-          onToggleZoom()
+          toggleZoom()
         }
       }}
-      onScroll={event => onScroll(event.currentTarget)}>
+      onScroll={event => syncScroll(event.currentTarget)}>
       {images.map((image, i) => (
         <Box key={i} width="100%" minWidth="0" aria-hidden={page !== i + 1} inert={page !== i + 1}
           style={{ flexShrink: 0, scrollSnapAlign: 'start', scrollSnapStop: 'always' }}>

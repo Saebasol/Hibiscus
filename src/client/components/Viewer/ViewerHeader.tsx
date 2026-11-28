@@ -1,23 +1,12 @@
-import { useEffect, useState, type RefObject } from 'react'
+import { useEffect, useState } from 'react'
 import { Button, Flex, IconButton, Link, Select, Text } from '@radix-ui/themes'
 import { ArrowLeftIcon, EnterFullScreenIcon, ExitFullScreenIcon } from '@radix-ui/react-icons'
 import type { ImageSize } from './ReaderPage'
-import type { ReadingDirection } from './types'
 import { BookmarkButton } from '../Bookmarks'
+import { useViewer } from './context'
 
-interface ViewerHeaderProps {
-  reader: RefObject<HTMLElement | null>
-  workId: number
-  title: string
-  imageSize: ImageSize
-  direction: ReadingDirection
-  webtoon: boolean
-  onToggleWebtoon: () => void
-  onSizeChange: (size: ImageSize) => void
-  onToggleDirection: () => void
-}
-
-export default function ViewerHeader({ reader, workId, title, imageSize, direction, webtoon, onToggleWebtoon, onSizeChange, onToggleDirection }: ViewerHeaderProps) {
+export default function ViewerHeader() {
+  const { reader, mangaId, title, imageSize, direction, webtoon, toggleWebtoon, setImageSize, toggleDirection } = useViewer()
   const [fullscreen, setFullscreen] = useState(false)
   const [canFullscreen, setCanFullscreen] = useState(false)
   const [back, setBack] = useState('/list/1')
@@ -40,10 +29,10 @@ export default function ViewerHeader({ reader, workId, title, imageSize, directi
       <header>
         <Link href={back} color="gray" highContrast aria-label={back.startsWith('/search') ? 'Back to search results' : back === '/bookmarks' ? 'Back to bookmarks' : 'Back to library'}><ArrowLeftIcon /></Link>
         <Text as="p" size="2" weight="medium" truncate title={title} style={{ flex: 1 }}>{title}</Text>
-        <BookmarkButton workId={workId} title={title} compact />
+        <BookmarkButton workId={Number(mangaId)} title={title} compact />
         <Button size="1" variant={webtoon ? 'solid' : 'soft'} color="gray" aria-pressed={webtoon}
-          onClick={onToggleWebtoon}>Webtoon</Button>
-        {!webtoon && <Select.Root size="1" value={imageSize} onValueChange={value => onSizeChange(value as ImageSize)}>
+          onClick={toggleWebtoon}>Webtoon</Button>
+        {!webtoon && <Select.Root size="1" value={imageSize} onValueChange={value => setImageSize(value as ImageSize)}>
           <Select.Trigger aria-label="Image size" />
           <Select.Content container={reader.current}>
             <Select.Item value="page">Fit page</Select.Item>
@@ -54,7 +43,7 @@ export default function ViewerHeader({ reader, workId, title, imageSize, directi
           </Select.Content>
         </Select.Root>}
         {!webtoon && <Button size="1" variant={direction === 'rtl' ? 'solid' : 'soft'} color="gray" aria-label="Read right to left" aria-pressed={direction === 'rtl'}
-          onClick={onToggleDirection}>RTL</Button>}
+          onClick={toggleDirection}>RTL</Button>}
         {canFullscreen && <IconButton size="1" variant="ghost" color="gray" aria-label={fullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
           onClick={() => {
             const action = fullscreen ? document.exitFullscreen() : reader.current?.requestFullscreen()
