@@ -17,8 +17,8 @@ export default function PageTrack() {
   const step = direction === 'rtl' ? -1 : 1
 
   return (
-    <Flex ref={track} overflowX="auto" overflowY="hidden"
-      style={{ scrollSnapType: 'x mandatory', overscrollBehaviorX: 'contain', scrollbarWidth: 'none' }} dir={direction} role="region" aria-label="Comic pages" tabIndex={0}
+    <Flex ref={track} data-reader-track overflowX="auto" overflowY="hidden"
+      style={{ scrollSnapType: 'x mandatory', overscrollBehaviorX: 'contain', scrollbarWidth: 'none' }} dir={direction} role="region" aria-label="Comic pages" aria-describedby="reader-controls-help" tabIndex={0}
       onPointerDown={event => {
         press.current = event.isPrimary && event.button === 0 ? { x: event.clientX, y: event.clientY } : null
       }}

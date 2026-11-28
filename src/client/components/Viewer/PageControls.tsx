@@ -13,7 +13,7 @@ export default function PageControls({ children }: { children: ReactNode }) {
         <Flex align="center" gap="2" dir={readingDirection}>
           <IconButton variant="soft" color="gray" aria-label="Previous page" disabled={page === null || page === 1}
             onClick={() => moveBy(-1)}>{readingDirection === 'ltr' ? <ChevronLeftIcon /> : <ChevronRightIcon />}</IconButton>
-          <Text size="2" role="status" dir="ltr">{page ?? '–'} / {total}</Text>
+          <Text size="2" dir="ltr">{page ?? '–'} / {total}</Text>
           <IconButton variant="soft" color="gray" aria-label="Next page" disabled={page === null || page === total}
             onClick={() => moveBy(1)}>{readingDirection === 'ltr' ? <ChevronRightIcon /> : <ChevronLeftIcon />}</IconButton>
         </Flex>

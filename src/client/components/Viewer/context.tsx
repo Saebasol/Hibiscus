@@ -12,13 +12,15 @@ import {
 import type { ImageSize } from './ReaderPage'
 import type { ReadingDirection, ViewerProps } from './types'
 import { usePageNavigation } from './usePageNavigation'
+import { useReaderControls } from './useReaderControls'
 
-type ViewerContextValue = ViewerProps & ReturnType<typeof usePageNavigation> & {
+type ViewerContextValue = ViewerProps & ReturnType<typeof usePageNavigation> & ReturnType<typeof useReaderControls> & {
   reader: RefObject<HTMLElement | null>
   direction: ReadingDirection
   webtoon: boolean
   imageSize: ImageSize
   overview: boolean
+  setControlsMenuOpen: Dispatch<SetStateAction<boolean>>
   setOverview: Dispatch<SetStateAction<boolean>>
   setImageSize: Dispatch<SetStateAction<ImageSize>>
   toggleWebtoon: () => void
@@ -34,6 +36,8 @@ export function ViewerProvider({ images, mangaId, title, children }: ViewerProps
   const [webtoon, setWebtoon] = useState(false)
   const [imageSize, setImageSize] = useState<ImageSize>('page')
   const [overview, setOverview] = useState(false)
+  const [controlsMenuOpen, setControlsMenuOpen] = useState(false)
+  const controls = useReaderControls(reader, overview || controlsMenuOpen)
   const readingDirection = webtoon ? 'ltr' : direction
   const navigation = usePageNavigation(mangaId, images.length, readingDirection, overview, webtoon)
 
@@ -57,6 +61,8 @@ export function ViewerProvider({ images, mangaId, title, children }: ViewerProps
       imageSize,
       overview,
       setOverview,
+      setControlsMenuOpen,
+      ...controls,
       toggleWebtoon,
       toggleDirection: () => setDirection(dir => dir === 'rtl' ? 'ltr' : 'rtl'),
       toggleZoom: () => setImageSize(size => size === 'zoom' ? 'page' : 'zoom'),

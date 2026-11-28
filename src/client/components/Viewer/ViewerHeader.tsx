@@ -6,7 +6,7 @@ import { BookmarkButton } from '../Bookmarks'
 import { useViewer } from './context'
 
 export default function ViewerHeader() {
-  const { reader, mangaId, title, imageSize, direction, webtoon, toggleWebtoon, setImageSize, toggleDirection } = useViewer()
+  const { reader, mangaId, title, imageSize, direction, webtoon, toggleWebtoon, setImageSize, toggleDirection, setControlsMenuOpen } = useViewer()
   const [fullscreen, setFullscreen] = useState(false)
   const [canFullscreen, setCanFullscreen] = useState(false)
   const [back, setBack] = useState('/list/1')
@@ -32,7 +32,7 @@ export default function ViewerHeader() {
         <BookmarkButton workId={Number(mangaId)} title={title} compact />
         <Button size="1" variant={webtoon ? 'solid' : 'soft'} color="gray" aria-pressed={webtoon}
           onClick={toggleWebtoon}>Webtoon</Button>
-        {!webtoon && <Select.Root size="1" value={imageSize} onValueChange={value => setImageSize(value as ImageSize)}>
+        {!webtoon && <Select.Root size="1" value={imageSize} onOpenChange={setControlsMenuOpen} onValueChange={value => setImageSize(value as ImageSize)}>
           <Select.Trigger aria-label="Image size" />
           <Select.Content container={reader.current}>
             <Select.Item value="page">Fit page</Select.Item>
