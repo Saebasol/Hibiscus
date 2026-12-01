@@ -1,6 +1,5 @@
 import { Container, Flex, Heading, Text } from '@radix-ui/themes'
 import type { RawSearchResultData } from '@saebasol/delphinium'
-import { useNavigate } from 'react-router'
 import SearchInput from '../components/SearchBar/Input'
 import WorkList from '../components/WorkList'
 import type { RouteContext, RouteError, ServerRouteContext } from '../types/RouteContext'
@@ -46,7 +45,6 @@ export const getMeta = ({ data }: RouteContext<SearchData>) => ({
 
 export default function Search() {
   const { data: { query, page, count, results } } = useTypedRouteContext<SearchData>()
-  const navigate = useNavigate()
   const totalPages = Math.ceil(count / PAGE_SIZE)
 
   return (
@@ -57,7 +55,7 @@ export default function Search() {
           <SearchInput
             key={query}
             query={query}
-            onSubmit={value => navigate(value ? searchUrl(value) : '/search')}
+            onSubmit={value => window.location.assign(value ? searchUrl(value) : '/search')}
           />
           {!query ? (
             <Text color="gray">Enter a title or a filter such as <code>artist:name</code>. Use <code>-tag:name</code> to exclude a tag.</Text>
@@ -76,7 +74,7 @@ export default function Search() {
             items={results}
             count={count}
             currentPage={page}
-            onPageChange={next => navigate(searchUrl(query, next))}
+            onPageChange={next => window.location.assign(searchUrl(query, next))}
             navLabel="Search result pages"
           />
         )}

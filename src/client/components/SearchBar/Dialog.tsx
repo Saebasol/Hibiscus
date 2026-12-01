@@ -1,25 +1,25 @@
 import { Cross1Icon } from "@radix-ui/react-icons";
-import { Dialog, Flex, IconButton, RadioCards, ScrollArea, Spinner, Text } from "@radix-ui/themes";
+import { Dialog, Flex, IconButton, ScrollArea, Spinner, Text } from "@radix-ui/themes";
 import { useOpenSearchDialog } from "./context";
 import SearchInput, { pattern, type SearchInputData } from "./Input";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
 import type { RawSearchResultData } from "@saebasol/delphinium";
 import SearchResultItem from "./ResultItem";
 import { searchUrl } from "../../utils/catalog";
 
+const emptySearchInput: SearchInputData = { title: "", tags: [] };
+
 const SearchDialog = () => {
-  const navigate = useNavigate();
   const [openSearchDialog, setOpenSearchDialog] = useOpenSearchDialog();
-  const [searchInputData, setSearchInputData] = useState<SearchInputData>({ title: "", tags: [] });
+  const [searchInputData, setSearchInputData] = useState(emptySearchInput);
   const [searchResults, setSearchResults] = useState<RawSearchResultData | null>(null);
   const [searching, setSearching] = useState(false);
 
   useEffect(() => {
     const hasQuery = Boolean(searchInputData.title.trim() || searchInputData.tags.length > 0);
-    if (!hasQuery) {
+    if (!openSearchDialog || !hasQuery) {
       setSearching(false);
-      setSearchResults({ results: [], count: 0 });
+      setSearchResults(null);
       return;
     }
 
@@ -67,12 +67,25 @@ const SearchDialog = () => {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [searchInputData]);
+  }, [openSearchDialog, searchInputData]);
+
+  const setDialogOpen = (open: boolean) => {
+    if (!open) setSearchInputData(emptySearchInput);
+    setOpenSearchDialog(open);
+  };
+
+  const updateSearchInput = (input: SearchInputData) => {
+    setSearchInputData(previous => {
+      const sameQuery = previous.title === input.title && previous.tags.length === input.tags.length &&
+        previous.tags.every((tag, index) => tag === input.tags[index]);
+      return sameQuery ? previous : input;
+    });
+  };
 
   const hasResults = Boolean(searchResults?.results && searchResults.results.length > 0);
 
   return (
-    <Dialog.Root open={openSearchDialog} onOpenChange={setOpenSearchDialog}>
+    <Dialog.Root open={openSearchDialog} onOpenChange={setDialogOpen}>
       <Dialog.Content maxWidth={{
         "initial": "90vw",
         "md": "50vw",
@@ -96,24 +109,17 @@ const SearchDialog = () => {
               aria-label="Close search"
               variant="ghost"
               size="2"
-              onClick={() => setOpenSearchDialog(false)}
+              onClick={() => setDialogOpen(false)}
             >
               <Cross1Icon />
             </IconButton>
           </Flex>
-          <SearchInput onDataChange={setSearchInputData} onSubmit={value => {
-            setOpenSearchDialog(false);
-            navigate(value ? searchUrl(value) : "/search");
+          <SearchInput onDataChange={updateSearchInput} onSubmit={value => {
+            setDialogOpen(false);
+            window.location.assign(value ? searchUrl(value) : "/search");
           }} />
           <ScrollArea scrollbars="vertical" style={{ height: "50vh" }}>
-            <RadioCards.Root
-              columns={{ initial: "1", sm: "1" }}
-              style={{
-                justifyItems: "center",
-                height: "100%",
-                alignContent: hasResults ? "start" : "center",
-              }}
-            >
+            <Flex direction="column" align="center" justify={hasResults ? "start" : "center"} gap="4" minHeight="100%">
               {
                 searching ? (
                   <Flex align="center" gap="2">
@@ -132,7 +138,7 @@ const SearchDialog = () => {
                   <Text color="gray">No results found</Text>
                 )
               }
-            </RadioCards.Root>
+            </Flex>
           </ScrollArea>
         </Flex>
       </Dialog.Content>
