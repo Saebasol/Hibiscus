@@ -1,5 +1,4 @@
 import { Badge, Flex, Text } from "@radix-ui/themes"
-import { Link } from "react-router"
 import { tagSearchUrl } from "../../utils/catalog"
 
 const TagBadge = ({ tag }: { tag: string }) => {
@@ -18,7 +17,7 @@ const TagBadge = ({ tag }: { tag: string }) => {
   }
 
   return (
-    <Link to={tagSearchUrl(tag)} style={{ textDecoration: "none" }}>
+    <a href={tagSearchUrl(tag)} style={{ textDecoration: "none" }}>
       <Badge
         size="1"
         variant="soft"
@@ -27,7 +26,7 @@ const TagBadge = ({ tag }: { tag: string }) => {
       >
         {displayTag}
       </Badge>
-    </Link>
+    </a>
   )
 }
 

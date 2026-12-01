@@ -1,6 +1,5 @@
 import { Flex, Text } from "@radix-ui/themes";
 import { Fragment } from "react";
-import { Link } from "react-router";
 import { filterSearchUrl } from "../../utils/catalog";
 
 const GroupIcon = ({ ...props }) => {
@@ -26,9 +25,9 @@ const InfoGroup = ({ group }: { group: string[] }) => {
           {group.map((name, index) => (
             <Fragment key={name}>
               {index > 0 && ", "}
-              <Link to={filterSearchUrl("group:", name)} style={{ color: "inherit", textDecoration: "none" }}>
+              <a href={filterSearchUrl("group:", name)} style={{ color: "inherit", textDecoration: "none" }}>
                 {name}
-              </Link>
+              </a>
             </Fragment>
           ))}
         </Text>

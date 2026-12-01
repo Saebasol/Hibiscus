@@ -1,5 +1,4 @@
 import { Flex, Text, Badge } from "@radix-ui/themes";
-import { Link } from "react-router";
 import { filterSearchUrl } from "../../utils/catalog";
 
 const InfoSeries = ({ series }: { series: string[] }) => {
@@ -12,7 +11,7 @@ const InfoSeries = ({ series }: { series: string[] }) => {
         <Flex gap="1" wrap="wrap" style={{ overflowY: "auto" }}>
           {
             series.map((s, index) => (
-              <Link key={index} to={filterSearchUrl("series:", s)} style={{ textDecoration: "none" }}>
+              <a key={index} href={filterSearchUrl("series:", s)} style={{ textDecoration: "none" }}>
                 <Badge
                   size="1"
                   variant="soft"
@@ -21,7 +20,7 @@ const InfoSeries = ({ series }: { series: string[] }) => {
                 >
                   {s}
                 </Badge>
-              </Link>
+              </a>
             ))
           }
         </Flex>
